@@ -248,6 +248,7 @@ own, and `POST /complete` forces it regardless of progress or deadline.
 | `POST` `GET` | `/members` | Create, list and search members |
 | `GET` | `/members/count` | Member count |
 | `GET` | `/members/stats` | Dashboard stats: points in circulation, tier spread |
+| `GET` | `/members/by-email/{email}` | Get a member by their exact email address, ignoring case |
 | `GET` `PATCH` `DELETE` | `/members/{id}` | Get, update, delete a member. Deleting removes the person from every program |
 | `POST` | `/members/bulk-delete` | Delete several members at once (`{"memberIds": [...]}`), all or nothing |
 | `POST` `GET` `GET` `PATCH` `DELETE` | `/member-attributes` | Custom field definitions |
@@ -566,6 +567,7 @@ SQLite database. They are not pytest tests, which is why `pytest.ini` points
 ./venv/bin/python -m tests.regression.test_doi_email_errors       # send failures are classified, not swallowed
 ./venv/bin/python -m tests.regression.test_doi_trigger_flow       # /doi/trigger resends a fresh code, 429 within cooldown
 ./venv/bin/python -m tests.regression.test_doi_link_flow          # type="link" mails a working /verify link
+./venv/bin/python -m tests.regression.test_member_by_email       # exact email only, any case, scoped to the program
 ./venv/bin/python -m tests.regression.test_member_login_resend    # /auth/login resends a fresh code, 429 within cooldown
 ./venv/bin/python -m tests.regression.test_prize_claims           # prize emails link to a program-routed claim page
 ./venv/bin/python -m tests.regression.test_event_rules            # every rule effect, limits, retries, save-time checks

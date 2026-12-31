@@ -132,6 +132,36 @@ def member_stats(
     return summarize_members(db, program)
 
 
+@router.get("/by-email/{email}", response_model=MemberOut)
+def get_member_by_email(
+    email: str,
+    db: Session = Depends(get_db),
+    program: Program = Depends(get_program),
+):
+    """The member with exactly this email address, ignoring upper and lower case.
+
+    For callers that know a person's email but not their `memberId`, which
+    differs per program. Unlike `GET /members?q=`, a partial address never
+    matches.
+    """
+    member = (
+        db.query(Member)
+        .join(Member.identity)
+        .options(_SEGMENTS_OPT, _IDENTITY_OPT, _TIER_OPT)
+        .filter(
+            Member.program_id == program.id,
+            func.lower(MemberIdentity.email) == email.lower(),
+        )
+        # Stored emails are only unique case-sensitively, so two people can
+        # differ by case alone. The address as typed wins.
+        .order_by((MemberIdentity.email == email).desc(), Member.created_at)
+        .first()
+    )
+    if not member:
+        raise HTTPException(404, "Member not found")
+    return member
+
+
 @router.get("/{member_id}", response_model=MemberOut)
 def get_member(
     member_id: UUID,
