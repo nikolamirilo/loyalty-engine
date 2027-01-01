@@ -174,7 +174,7 @@ Evidence: `path:line`. Client paths are relative to `client/`, API paths to `api
 - Calls `POST /members/bulk-delete {memberIds}` (`lib/actions.ts:174-186`). The API requires at least 1 ID (`schemas/member.py:35-36`).
 - Success toast **"<n> member(s) deleted."** (`lib/actions.ts:182`). The selection is then cleared and the list reloads (`MembersView.tsx:110-113`).
 - **All or nothing.** If any ID isn't a member of this program, the API returns 404 **"Member(s) not found: <uuid>, …"**, which shows inline in the dialog, and nothing is deleted (`services/members.py:110-128`).
-- **Cascade:** deleting removes the person, so their memberships in every program go too, along with points, redemptions, purchases, challenges, segments and events (`services/members.py:97-107`, `models/member.py:41-43,59-63`). Their email can then be registered again (`routers/members.py:216-220`).
+- **Cascade:** deleting removes the person, so their memberships in every program go too, along with points, redemptions, purchases, challenges, segments and events (`services/members.py:97-107`, `models/member.py:41-43,59-63`). Their email can then be registered again (`routers/members.py:246-250`).
 - Rough edge: selected members hidden by the current search are deleted too. The dialog only shows a count.
 
 ### New member dialog
@@ -213,7 +213,7 @@ Evidence: `path:line`. Client paths are relative to `client/`, API paths to `api
 - Loading: every section has its own skeleton (`components/members/MemberDetail.tsx:389-433`, `MemberProfileCard.tsx:310-335`).
 - **404**: **"Member not found"** / **"This member may have been deleted."** (`MemberDetail.tsx:73-79`). This also happens for a member ID from another program.
 - Any other error: **"Couldn't load member"** plus the message (`MemberDetail.tsx:81-87`).
-  - A malformed ID gives a pydantic UUID error (422) here, not "Member not found" (`routers/members.py:137`) (rough edge).
+  - A malformed ID gives a pydantic UUID error (422) here, not "Member not found" (`routers/members.py:167`) (rough edge).
 - Both error states show the "All members" back link above a Card with an EmptyState (`MemberDetail.tsx:366-387`).
 - Sub-widgets have **no error state**: they keep their skeleton if their request fails (`MemberDetail.tsx:129-169,177`).
 
@@ -285,7 +285,7 @@ Evidence: `path:line`. Client paths are relative to `client/`, API paths to `api
   - Text **"This permanently deletes the member from every program, with all of their points, redemptions, and challenge history."**
   - Confirm button **"Delete member"**.
 - Calls `DELETE /members/{id}` (`lib/actions.ts:163-172`). On success: toast **"Member deleted."**, then a redirect to `/admin/members`.
-- Same cascade as bulk delete: the identity is deleted everywhere (`routers/members.py:210-223`, `services/members.py:97-107`).
+- Same cascade as bulk delete: the identity is deleted everywhere (`routers/members.py:240-253`, `services/members.py:97-107`).
 
 ### 3d. Points actions (Earn / Burn / Adjust)
 All three are FormDialogs, size md (`components/members/PointsActions.tsx`). The member ID is a hidden field.
@@ -549,3 +549,10 @@ All three are FormDialogs, size md (`components/members/PointsActions.tsx`). The
 ## Member API: challengeIds (da91398)
 
 - The member response now includes `challengeIds`, every challenge assigned to the member, completed ones included (`api/app/schemas/member.py`, `api/app/models/member.py` `challenge_ids`). It is an API-only field for developers. No screen shows it, so no page changes.
+
+## Member API: lookup by email (4f876d1)
+
+- `GET /members/by-email/{email}` returns the member with exactly that email in the addressed program, ignoring upper and lower case. A partial address never matches (`api/app/routers/members.py:135-162`).
+- No match is a 404 **"Member not found"** (`api/app/routers/members.py:160-161`).
+- If two people's emails differ only by case, the address as typed wins. If neither matches as typed, the older membership wins (`api/app/routers/members.py:155-157`).
+- It is an API-only route for developers. No screen calls it, and the API itself is out of scope (`decisions.md`), so no page changes. The console search is unchanged and still matches part of a name or email.

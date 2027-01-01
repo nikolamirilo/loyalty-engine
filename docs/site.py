@@ -9,8 +9,8 @@ tokens from the component styles, and its words (labels, menu names) from the UI
 # the commits since then that touch code in `watch` (minus `ignore`); the update routine in
 # UPDATE_ROUTINE.md updates the pages for them and then moves `commit` forward with --mark.
 SOURCE = {
-    'commit': '1da55b19a954777b15af9b1adc0a7ad743ec7088',   # the start page tile, which the docs already cover
-    'checked': '2026-11-04',
+    'commit': '107b480a2e0db5cc48c77fe9a8c21be7050390c6',
+    'checked': '2026-12-31',
     # code that can change what users see or what happens when they act
     'watch': [
         'client/app/', 'client/components/', 'client/lib/', 'client/proxy.ts', 'client/next.config.ts',
