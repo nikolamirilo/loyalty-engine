@@ -313,14 +313,14 @@ Conventions used below:
 ### Switching program
 - Choosing another program (`client/components/account/ProgramSwitcher.tsx:46-56`, `client/lib/member/programs.ts:19-45`):
   - The trigger shows a spinner.
-  - The API returns the member's membership in that program, creating it at zero if missing (`api/app/routers/members.py:170-193`).
+  - The API returns the member's membership in that program, creating it at zero if missing (`api/app/routers/members.py:200-223`).
   - The session cookie is re-issued with the new member and program id.
   - The whole app re-renders with the new program's logo, name, colours, points, tier, products and prizes.
   - Toast: **"Switched program."**
 - Choosing the current program does nothing (`client/components/account/ProgramSwitcher.tsx:49`).
 - Errors appear in a red banner under the dropdown: e.g. "Program not found", "You are not signed in.", "No program selected.", or the fallback "Could not switch program." (`client/components/account/ProgramSwitcher.tsx:54`, `client/lib/member/programs.ts:21-22`).
 - If the program list fails to load, the switcher is hidden without a message (`client/app/(member)/account/page.tsx:43-47`).
-- Every member belongs to every program, so all programs are offered (`api/app/services/memberships.py:1-23`, `api/app/routers/members.py:144-167`).
+- Every member belongs to every program, so all programs are offered (`api/app/services/memberships.py:1-23`, `api/app/routers/members.py:174-197`).
 
 ---
 
